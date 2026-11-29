@@ -185,6 +185,12 @@ rjsf-overrides:
         type: boolean
         default: false
         description: Add a table of each ranger's effort (every member of a patrol leg), with the same columns.
+      ranger_field:
+        title: Rangers From Patrol Details
+        type: string
+        default: ''
+        description: Name of the patrol-details dropdown where rangers are recorded, if not as team members.
+          Leave blank to use team members.
     patrol_effort.if:
       properties:
         group_by:
@@ -640,6 +646,12 @@ workflow:
       collection: ${{ workflow.patrol_effort.return }}
       key: ranger_effort
 
+  - id: ranger_field
+    task: pick_setting
+    partial:
+      collection: ${{ workflow.patrol_effort.return }}
+      key: ranger_field
+
   - id: effort_grouper  # a single patrol keeps one row, grouped by patrol
     task: effort_grouper_for
     partial:
@@ -738,10 +750,19 @@ workflow:
 
   # Patrol legs from core (as the Patrol Effort catalogue workflow does): one row per leg,
   # pauses skipped, clipped to the period; then ER team, member/asset and patrol-type names.
+  # Rangers recorded in a patrol-details dropdown (not team members) become the legs'
+  # members, so core counts their member-days; blank Rangers From Patrol Details = no change
+  - id: patrols_rangers
+    task: members_from_patrol_details
+    partial:
+      client: ${{ workflow.er_client.return }}
+      patrols_df: ${{ workflow.patrols_serial.return }}
+      field: ${{ workflow.ranger_field.return }}
+
   - id: patrol_legs
     task: get_patrol_segments_from_patrols_df
     partial:
-      patrols_df: ${{ workflow.patrols_serial.return }}
+      patrols_df: ${{ workflow.patrols_rangers.return }}
       time_range: ${{ workflow.report_range.return }}
       truncate_to_time_range: true
       raise_on_empty: false
