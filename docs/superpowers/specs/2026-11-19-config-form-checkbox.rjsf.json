@@ -907,6 +907,12 @@
             "type": "boolean",
             "default": false,
             "description": "Add a table of each ranger's effort (every member of a patrol leg), with the same columns."
+          },
+          "ranger_field": {
+            "title": "Rangers From Patrol Details",
+            "type": "string",
+            "default": "",
+            "description": "Name of the patrol-details dropdown where rangers are recorded, if not as team members. Leave blank to use team members."
           }
         },
         "required": [
@@ -1086,7 +1092,8 @@
         "group_by",
         "map_layer",
         "columns",
-        "ranger_effort"
+        "ranger_effort",
+        "ranger_field"
       ]
     },
     "event_grouping": {

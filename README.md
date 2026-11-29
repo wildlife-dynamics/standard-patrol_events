@@ -19,7 +19,7 @@ Open the workflow in Ecoscope and fill in the config page from top to bottom. On
 3. **Time Range:** the reporting period, usually a month or a quarter, with the site's timezone.
 4. **Patrol Filter** (optional): tick **Team**, **Team Leader** or **Single Patrol** to narrow the patrols. A single patrol hides the settings that don't apply to it.
 5. **Patrol Type:** which patrol types to include; empty means all.
-6. **Patrol Effort:** how the effort table is grouped (patrol type, team, leader, individual patrol or an area of a map layer) and which columns it shows. Tick **Individual Ranger Effort** to add a table with one row per ranger.
+6. **Patrol Effort:** how the effort table is grouped (patrol type, team, leader, individual patrol or an area of a map layer) and which columns it shows. Tick **Individual Ranger Effort** to add a table with one row per ranger. If your rangers are picked from a dropdown in the patrol details rather than added as team members, type that field's name in **Rangers From Patrol Details**; person-days and the ranger table then count those rangers.
 7. **Patrol Grouping:** how patrol tracks are coloured on the map.
 8. **Events:** all events in the period, or only the events linked to the patrols.
 9. **Event Type** and **Event State:** which events to include; empty means all.
