@@ -6,10 +6,10 @@ id: standard_patrol_events
 
 requirements:
   - name: ecoscope-platform
-    version: "==2.39.1"
+    version: "==2.43.4"
     channel: https://repo.prefix.dev/ecoscope-workflows/
   - name: ecoscope-workflows-ext-standard-patrol-events
-    version: "==0.0.12"
+    version: "==0.0.13"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
   - name: pydeck
     version: 0.9.2
@@ -185,6 +185,12 @@ rjsf-overrides:
         type: boolean
         default: false
         description: Add a table of each ranger's effort (every member of a patrol leg), with the same columns.
+      ranger_field:
+        title: Rangers From Patrol Details
+        type: string
+        default: ''
+        description: Name of the patrol-details dropdown where rangers are recorded, if not as team members.
+          Leave blank to use team members.
     patrol_effort.if:
       properties:
         group_by:
@@ -640,6 +646,12 @@ workflow:
       collection: ${{ workflow.patrol_effort.return }}
       key: ranger_effort
 
+  - id: ranger_field
+    task: pick_setting
+    partial:
+      collection: ${{ workflow.patrol_effort.return }}
+      key: ranger_field
+
   - id: effort_grouper  # a single patrol keeps one row, grouped by patrol
     task: effort_grouper_for
     partial:
@@ -738,10 +750,19 @@ workflow:
 
   # Patrol legs from core (as the Patrol Effort catalogue workflow does): one row per leg,
   # pauses skipped, clipped to the period; then ER team, member/asset and patrol-type names.
+  # Rangers recorded in a patrol-details dropdown (not team members) become the legs'
+  # members, so core counts their member-days; blank Rangers From Patrol Details = no change
+  - id: patrols_rangers
+    task: members_from_patrol_details
+    partial:
+      client: ${{ workflow.er_client.return }}
+      patrols_df: ${{ workflow.patrols_serial.return }}
+      field: ${{ workflow.ranger_field.return }}
+
   - id: patrol_legs
     task: get_patrol_segments_from_patrols_df
     partial:
-      patrols_df: ${{ workflow.patrols_serial.return }}
+      patrols_df: ${{ workflow.patrols_rangers.return }}
       time_range: ${{ workflow.report_range.return }}
       truncate_to_time_range: true
       raise_on_empty: false
@@ -1294,6 +1315,8 @@ workflow:
   - id: tracks_colored
     task: apply_color_map
     partial:
+      no_data_value: null  # core's defaults; kept out of the form
+      no_data_color: null
       df: ${{ workflow.tracks_teamed.return }}
       input_column_name: ${{ workflow.patrol_grouping.return }}
       colormap: ${{ workflow.track_colors.return }}
@@ -1378,6 +1401,8 @@ workflow:
   - id: events_colored
     task: apply_color_map
     partial:
+      no_data_value: null  # core's defaults; kept out of the form
+      no_data_color: null
       df: ${{ workflow.events_located.return }}
       input_column_name: ${{ workflow.event_grouping.return }}
       colormap: ${{ workflow.event_colors.return }}
@@ -1518,12 +1543,15 @@ workflow:
   - id: td_to_str
     task: convert_column_values_to_string
     partial:
+      skip_missing: false  # core's default; kept out of the form
       df: ${{ workflow.td_sorted.return }}
       columns: [percentile]
 
   - id: td_colored
     task: apply_color_map
     partial:
+      no_data_value: null  # core's defaults; kept out of the form
+      no_data_color: null
       df: ${{ workflow.td_to_str.return }}
       input_column_name: percentile
       colormap: RdYlGn_r
@@ -1647,6 +1675,7 @@ workflow:
   - id: ed_classified
     task: apply_classification
     partial:
+      no_data_label: null  # core's default; kept out of the form
       df: ${{ workflow.ed_sorted.return }}
       input_column_name: density
       output_column_name: density_bins
@@ -1656,6 +1685,8 @@ workflow:
   - id: ed_colored
     task: apply_color_map
     partial:
+      no_data_value: null  # core's defaults; kept out of the form
+      no_data_color: null
       df: ${{ workflow.ed_classified.return }}
       input_column_name: density_bins
       colormap: RdYlGn_r
@@ -1743,6 +1774,8 @@ workflow:
   - id: events_charted
     task: apply_color_map
     partial:
+      no_data_value: null  # core's defaults; kept out of the form
+      no_data_color: null
       df: ${{ workflow.events.return }}
       input_column_name: ${{ workflow.event_grouping.return }}
       colormap: ${{ workflow.event_colors.return }}
@@ -1753,6 +1786,7 @@ workflow:
   - id: events_pie_html
     task: draw_sunburst_chart
     partial:
+      output_type: html  # core's default; kept out of the form
       dataframe: ${{ workflow.events_charted.return }}
       ring_columns: [event_category_display, event_type_display]
       value_column: null
@@ -1779,6 +1813,7 @@ workflow:
   - id: monthly_html  # event-details-categorical style: stacked bars, switch to 100% or lines
     task: draw_value_trends
     partial:
+      show_legend: false  # behind the Legend button; kept out of the form
       df: ${{ workflow.events_charted.return }}
       column: ${{ workflow.event_grouping.return }}
       time_column: time
@@ -1988,6 +2023,8 @@ workflow:
   - id: incident_data
     task: apply_color_map
     partial:
+      no_data_value: null  # core's defaults; kept out of the form
+      no_data_color: null
       df: ${{ workflow.incident_events_local.return }}
       input_column_name: event_type_display
       output_column_name: event_type_color

@@ -388,6 +388,74 @@
           "default": 50,
           "ecoscope:advanced": true,
           "description": "Used when photos are included."
+        },
+        "caption_position": {
+          "default": "left",
+          "oneOf": [
+            {
+              "const": "left",
+              "title": "Left of the photo"
+            },
+            {
+              "const": "right",
+              "title": "Right of the photo"
+            },
+            {
+              "const": "top",
+              "title": "Above the photo"
+            },
+            {
+              "const": "bottom",
+              "title": "Below the photo"
+            }
+          ],
+          "title": "Photo Caption Position",
+          "type": "string",
+          "description": "Where each photo's details go: left or right of it, above or below.",
+          "ecoscope:advanced": true
+        },
+        "caption_details": {
+          "default": [
+            "event_id",
+            "event_type",
+            "date",
+            "time",
+            "coordinates"
+          ],
+          "description": "What each photo's caption shows.",
+          "ecoscope:advanced": true,
+          "items": {
+            "type": "string",
+            "oneOf": [
+              {
+                "const": "event_id",
+                "title": "Event ID"
+              },
+              {
+                "const": "event_type",
+                "title": "Event type"
+              },
+              {
+                "const": "date",
+                "title": "Date"
+              },
+              {
+                "const": "time",
+                "title": "Time"
+              },
+              {
+                "const": "coordinates",
+                "title": "Coordinates"
+              },
+              {
+                "const": "notes",
+                "title": "Notes"
+              }
+            ]
+          },
+          "title": "Photo Caption Details",
+          "type": "array",
+          "uniqueItems": true
         }
       }
     },
@@ -424,11 +492,11 @@
             },
             {
               "const": "es",
-              "title": "Espa\u00f1ol"
+              "title": "Español"
             },
             {
               "const": "pt",
-              "title": "Portugu\u00eas"
+              "title": "Português"
             }
           ],
           "description": "Choose the language for the report's headings and labels."
@@ -897,7 +965,7 @@
                 },
                 {
                   "const": "area_covered_merged",
-                  "title": "Area Covered (km\u00b2)"
+                  "title": "Area Covered (km²)"
                 }
               ]
             }
@@ -907,6 +975,12 @@
             "type": "boolean",
             "default": false,
             "description": "Add a table of each ranger's effort (every member of a patrol leg), with the same columns."
+          },
+          "ranger_field": {
+            "title": "Rangers From Patrol Details",
+            "type": "string",
+            "default": "",
+            "description": "Name of the patrol-details dropdown where rangers are recorded, if not as team members. Leave blank to use team members."
           }
         },
         "required": [
@@ -1086,7 +1160,8 @@
         "group_by",
         "map_layer",
         "columns",
-        "ranger_effort"
+        "ranger_effort",
+        "ranger_field"
       ]
     },
     "event_grouping": {
@@ -1112,7 +1187,9 @@
     "download_attachments": {
       "ui:order": [
         "skip_download",
-        "max_images"
+        "max_images",
+        "caption_position",
+        "caption_details"
       ]
     },
     "report": {

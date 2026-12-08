@@ -223,6 +223,9 @@ from ecoscope_workflows_ext_standard_patrol_events.tasks.io import (
     get_patrols_any_type as get_patrols_any_type,
 )
 from ecoscope_workflows_ext_standard_patrol_events.tasks.io import (
+    members_from_patrol_details as members_from_patrol_details,
+)
+from ecoscope_workflows_ext_standard_patrol_events.tasks.io import (
     report_time_range as report_time_range,
 )
 from ecoscope_workflows_ext_standard_patrol_events.tasks.io import (
@@ -614,6 +617,27 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    ranger_field = (
+        task(pick_setting)
+        .validate()
+        .set_task_instance_id("ranger_field")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            collection=patrol_effort,
+            key="ranger_field",
+            **(params.get("ranger_field") or {}),
+        )
+        .call()
+    )
+
     effort_grouper = (
         task(effort_grouper_for)
         .validate()
@@ -899,6 +923,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    patrols_rangers = (
+        task(members_from_patrol_details)
+        .validate()
+        .set_task_instance_id("patrols_rangers")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            client=er_client,
+            patrols_df=patrols_serial,
+            field=ranger_field,
+            **(params.get("patrols_rangers") or {}),
+        )
+        .call()
+    )
+
     patrol_legs = (
         task(get_patrol_segments_from_patrols_df)
         .validate()
@@ -913,7 +959,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            patrols_df=patrols_serial,
+            patrols_df=patrols_rangers,
             time_range=report_range,
             truncate_to_time_range=True,
             raise_on_empty=False,
@@ -2825,6 +2871,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
+            no_data_value=None,
+            no_data_color=None,
             df=tracks_teamed,
             input_column_name=patrol_grouping,
             colormap=track_colors,
@@ -3362,6 +3410,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
+            no_data_value=None,
+            no_data_color=None,
             df=events_located,
             input_column_name=event_grouping,
             colormap=event_colors,
@@ -3725,7 +3775,10 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            df=td_sorted, columns=["percentile"], **(params.get("td_to_str") or {})
+            skip_missing=False,
+            df=td_sorted,
+            columns=["percentile"],
+            **(params.get("td_to_str") or {}),
         )
         .call()
     )
@@ -3744,6 +3797,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
+            no_data_value=None,
+            no_data_color=None,
             df=td_to_str,
             input_column_name="percentile",
             colormap="RdYlGn_r",
@@ -4063,6 +4118,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
+            no_data_label=None,
             df=ed_sorted,
             input_column_name="density",
             output_column_name="density_bins",
@@ -4087,6 +4143,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
+            no_data_value=None,
+            no_data_color=None,
             df=ed_classified,
             input_column_name="density_bins",
             colormap="RdYlGn_r",
@@ -4318,6 +4376,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
+            no_data_value=None,
+            no_data_color=None,
             df=events,
             input_column_name=event_grouping,
             colormap=event_colors,
@@ -4341,6 +4401,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
+            output_type="html",
             dataframe=events_charted,
             ring_columns=["event_category_display", "event_type_display"],
             value_column=None,
@@ -4398,6 +4459,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
+            show_legend=False,
             df=events_charted,
             column=event_grouping,
             time_column="time",
@@ -5262,6 +5324,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
+            no_data_value=None,
+            no_data_color=None,
             df=incident_events_local,
             input_column_name="event_type_display",
             output_column_name="event_type_color",
