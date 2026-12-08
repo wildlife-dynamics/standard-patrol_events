@@ -2480,11 +2480,11 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/xarray-einstats-0.11.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/xyzservices-2026.9.1-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-standard-patrol-events-0.0.12-pyh4616a5c_0.conda
+      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-standard-patrol-events-0.0.13-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/earthranger-client-1.0.49-pyh4616a5c_0.conda
-      - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-2.39.1-pyh4616a5c_5.conda
+      - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-2.43.4-pyh4616a5c_5.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-earthranger-io-core-0.0.28-pyh4616a5c_0.conda
-      - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-platform-2.39.1-pyh4616a5c_0.conda
+      - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-platform-2.43.4-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/lonboard-0.0.8-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-compiler-0.11.2-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-contracts-0.3.0-pyh4616a5c_0.conda
@@ -2997,11 +2997,11 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-1.3.2-h8088a28_3.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.3.3-h31dac16_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.5.7-hf451053_7.conda
-      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-standard-patrol-events-0.0.12-pyh4616a5c_0.conda
+      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-standard-patrol-events-0.0.13-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/earthranger-client-1.0.49-pyh4616a5c_0.conda
-      - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-2.39.1-pyh4616a5c_5.conda
+      - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-2.43.4-pyh4616a5c_5.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-earthranger-io-core-0.0.28-pyh4616a5c_0.conda
-      - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-platform-2.39.1-pyh4616a5c_0.conda
+      - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-platform-2.43.4-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/lonboard-0.0.8-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-compiler-0.11.2-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-contracts-0.3.0-pyh4616a5c_0.conda
@@ -3503,11 +3503,11 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/win-64/zlib-1.3.2-hfd05255_3.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstd-1.5.7-h534d264_7.conda
-      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-standard-patrol-events-0.0.12-pyh4616a5c_0.conda
+      - conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-standard-patrol-events-0.0.13-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/earthranger-client-1.0.49-pyh4616a5c_0.conda
-      - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-2.39.1-pyh4616a5c_5.conda
+      - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-2.43.4-pyh4616a5c_5.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-earthranger-io-core-0.0.28-pyh4616a5c_0.conda
-      - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-platform-2.39.1-pyh4616a5c_0.conda
+      - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-platform-2.43.4-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/lonboard-0.0.8-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-compiler-0.11.2-pyh4616a5c_0.conda
       - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/wt-contracts-0.3.0-pyh4616a5c_0.conda
@@ -23652,6 +23652,29 @@ packages:
   run_exports: {}
   size: 116883
   timestamp: 1796698646724
+- conda: https://repo.prefix.dev/ecoscope-workflows-custom/noarch/ecoscope-workflows-ext-standard-patrol-events-0.0.13-pyh4616a5c_0.conda
+  sha256: 48c90784ce0ff6e80398f0d8eb86ac6cbf534d9bab9db90de2641a1caf6db0f7
+  md5: b410ca6eeb1269fa749bd3694d29531a
+  depends:
+  - python
+  - pip
+  - wt-registry >=0.3.0,<1.0.0
+  - wt-task >=0.3.0,<1.0.0
+  - ecoscope-platform >=2.18.4,<3.0.0
+  - pydeck ==0.9.2
+  - python-docx
+  - docxtpl >=0.19.0,<0.21.0
+  - docxcompose
+  - pillow
+  - pyarrow
+  - pandas
+  - playwright-python
+  - setuptools <=81.0.0
+  - pydantic
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 117823
+  timestamp: 1796720304118
 - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/earthranger-client-1.0.49-pyh4616a5c_0.conda
   sha256: 9a3ac6384aafd7610a35b2a4c81413187ca9e886d364d955f0df54d1574a52d6
   depends:
@@ -23665,40 +23688,6 @@ packages:
   license: Apache-2.0
   size: 25300
   timestamp: 1725938421487
-- conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-2.39.1-pyh4616a5c_5.conda
-  sha256: eba1c655179fb966f8b27e3c6268779295a6dc9d27cf27647abab444b5a252bb
-  md5: f9ce134b45c6dbb0e7360991b62535d1
-  depends:
-  - python
-  - backoff
-  - earthengine-api >=1.4,<1.7.13
-  - earthranger-client
-  - geopandas >1
-  - pyproj
-  - rasterio
-  - tqdm
-  - astroplan
-  - python-igraph
-  - mapclassify
-  - matplotlib-base
-  - networkx
-  - numba
-  - numpy <3
-  - scipy
-  - scikit-image
-  - scikit-learn
-  - pandas <3
-  - plotly
-  - duckdb
-  - lonboard ==0.0.8
-  - pyarrow
-  - statsmodels
-  - bambi
-  - pandasql
-  license: BSD-3-Clause
-  run_exports: {}
-  size: 3366129
-  timestamp: 1795434204760
 - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-2.43.3-pyh4616a5c_5.conda
   sha256: 40b97a46f1eb8d08f89555ad2457dd9c21f9e9a223ec4e2c020d2ad06a91590c
   md5: 3c665de19ae958d70866e9c8fc5350a7
@@ -23733,6 +23722,40 @@ packages:
   run_exports: {}
   size: 3416062
   timestamp: 1796688246190
+- conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-2.43.4-pyh4616a5c_5.conda
+  sha256: ae834d797aef57304b91823e8eb40f6ff8dafc67dbcc6f595c0cb93f5681d4ad
+  md5: e813f2683fa0324a26183ae2537ab14c
+  depends:
+  - python
+  - backoff
+  - earthengine-api >=1.4,<1.7.13
+  - earthranger-client
+  - geopandas >1
+  - pyproj
+  - rasterio
+  - tqdm
+  - astroplan
+  - python-igraph
+  - mapclassify
+  - matplotlib-base
+  - networkx
+  - numba
+  - numpy <3
+  - scipy
+  - scikit-image
+  - scikit-learn
+  - pandas <3
+  - plotly
+  - duckdb
+  - lonboard ==0.0.8
+  - pyarrow
+  - statsmodels
+  - bambi
+  - pandasql
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 3419990
+  timestamp: 1796720119281
 - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-earthranger-io-core-0.0.28-pyh4616a5c_0.conda
   sha256: 3516b6daea43359db47cae25436d1bb84b0f06e5835e9680c613a0330142b918
   md5: 75cb2aff0d44778b01f6d130d900a3fa
@@ -23768,25 +23791,6 @@ packages:
   run_exports: {}
   size: 32013
   timestamp: 1796151933695
-- conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-platform-2.39.1-pyh4616a5c_0.conda
-  sha256: 08a6ba796f20b11e90a9fa3fdef9fb68218cb45724f8c2856f839ae2b43c717d
-  md5: a166acdb97b04c2a791792303027cd9e
-  depends:
-  - ecoscope ==2.39.1
-  - pandera >=0.28,<0.29
-  - pydantic
-  - pydantic-settings
-  - cloudpathlib-gs
-  - wt-contracts >=0.3.0,<0.4.0
-  - wt-registry >=0.3.0,<0.4.0
-  - wt-task >=0.2.0,<0.4.0
-  - pydeck ==0.9.2
-  - geoarrow-pyarrow >=0.2.0,<0.3
-  - ecoscope-earthranger-io-core >=0.0.28,<0.1.0
-  license: BSD-3-Clause
-  run_exports: {}
-  size: 3823
-  timestamp: 1795434204760
 - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-platform-2.43.3-pyh4616a5c_0.conda
   sha256: 38d0e59fb66f5fafabff483dc60adc7a12584c3dd6eff62c21901da3d93cd94f
   md5: 98237941db2393d8c9ade0239f812163
@@ -23806,6 +23810,25 @@ packages:
   run_exports: {}
   size: 3809
   timestamp: 1796688246190
+- conda: https://repo.prefix.dev/ecoscope-workflows/noarch/ecoscope-platform-2.43.4-pyh4616a5c_0.conda
+  sha256: 2b51d7bba5bedd0d312e77d97b0245c2435e9db4f45efeb4dc8922fee1f34d12
+  md5: 65c3f15747e48c9610a2011bd0f388e2
+  depends:
+  - ecoscope ==2.43.4
+  - pandera >=0.28,<0.29
+  - pydantic
+  - pydantic-settings
+  - cloudpathlib-gs
+  - wt-contracts >=0.3.0,<0.4.0
+  - wt-registry >=0.3.0,<0.4.0
+  - wt-task >=0.2.0,<0.4.0
+  - pydeck ==0.9.2
+  - geoarrow-pyarrow >=0.2.0,<0.3
+  - ecoscope-earthranger-io-core >=0.0.28,<0.1.0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 3819
+  timestamp: 1796720119281
 - conda: https://repo.prefix.dev/ecoscope-workflows/noarch/lonboard-0.0.8-pyh4616a5c_0.conda
   sha256: edaf1debf3f2bdbffa07b8813c8dee03db9772621910581f4552c7bb0618a62c
   depends:

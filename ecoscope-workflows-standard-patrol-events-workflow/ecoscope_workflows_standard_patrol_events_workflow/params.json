@@ -368,6 +368,12 @@
           "description": "Add a table of each ranger's effort (every member of a patrol leg), with the same columns.",
           "title": "Individual Ranger Effort",
           "type": "boolean"
+        },
+        "ranger_field": {
+          "default": "",
+          "description": "Name of the patrol-details dropdown where rangers are recorded, if not as team members. Leave blank to use team members.",
+          "title": "Rangers From Patrol Details",
+          "type": "string"
         }
       },
       "type": "object",
@@ -667,6 +673,16 @@
           "title": "Filetypes",
           "type": "array",
           "uniqueItems": true
+        },
+        "columns": {
+          "default": null,
+          "description": "Dataframe columns to persist, in this order. Leave empty to persist all columns.",
+          "ecoscope:advanced": true,
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array"
         }
       },
       "required": [],
@@ -693,20 +709,16 @@
           "title": "Filetypes",
           "type": "array",
           "uniqueItems": true
-        }
-      },
-      "required": [],
-      "type": "object",
-      "title": ""
-    },
-    "monthly_html": {
-      "additionalProperties": false,
-      "properties": {
-        "show_legend": {
-          "default": false,
-          "description": "Show the legend. Off: it's hidden behind a Legend button (a long period lists many values); on: always shown, for a printed report.",
-          "title": "Show Legend",
-          "type": "boolean"
+        },
+        "columns": {
+          "default": null,
+          "description": "Dataframe columns to persist, in this order. Leave empty to persist all columns.",
+          "ecoscope:advanced": true,
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array"
         }
       },
       "required": [],
@@ -822,7 +834,8 @@
         "group_by",
         "map_layer",
         "columns",
-        "ranger_effort"
+        "ranger_effort",
+        "ranger_field"
       ]
     },
     "event_details_settings": {
@@ -848,6 +861,18 @@
         "sections"
       ]
     },
+    "export_patrol_tracks": {
+      "ui:order": [
+        "filetypes",
+        "columns"
+      ]
+    },
+    "export_patrol_events": {
+      "ui:order": [
+        "filetypes",
+        "columns"
+      ]
+    },
     "ui:order": [
       "workflow_details",
       "er_client",
@@ -867,7 +892,6 @@
       "report_text",
       "export_patrol_tracks",
       "export_patrol_events",
-      "monthly_html",
       "incident_storyboards"
     ]
   },

@@ -5,23 +5,24 @@
 
 ```yaml
 # fingerprint:
-artifacts_sha256_basic: bd96b66f3229429b5772db8eff1dd908a282ff1acea88496f3b078fcbc2eb94d
-artifacts_sha256_strict: 6f5a20e639c8cdf1fe84a42598d8379814c8021bb265a988565efe0f59941884
+artifacts_sha256_basic: 9e515922fc000eef01689e196025f7494c5cbda98320a13afa51e3dc14234371
+artifacts_sha256_strict: 80088a649b8102d61f5e3259992c4628a0807fcc9537ca03d1086dd44630749e
 installed_requirements:
 - channel: https://repo.prefix.dev/ecoscope-workflows/
   name: ecoscope-platform
-  version: {version: ==2.39.1}
+  version: {version: ==2.43.4}
 - channel: https://repo.prefix.dev/ecoscope-workflows-custom/
   name: ecoscope-workflows-ext-standard-patrol-events
-  version: {version: ==0.0.12}
+  version: {version: ==0.0.13}
 - channel: conda-forge
   name: pydeck
   version: {version: ==0.9.2}
-params_sha256: 3d44a3af8ddd6c4d5fde24f81240a4c6eb54644a92d897e85507a6d80bb49b51
-spec_sha256: 32a41331703a158ed4a57c46cad557ade39691513792cc05daf97906bb854e16
+params_sha256: 26103775443aba587348b60db4c5880051e3f24b0b7ef555f7874924d2703b81
+spec_sha256: e16538944c339c209e30968264a01904cd241b0052eeefea4f50bbc6f189a9eb
 
 ```
 
 # ecoscope-workflows-standard-patrol-events-workflow
 
 ![](graph.png)
+
