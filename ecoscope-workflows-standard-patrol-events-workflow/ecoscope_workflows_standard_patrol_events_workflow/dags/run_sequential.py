@@ -202,6 +202,9 @@ from ecoscope_workflows_ext_standard_patrol_events.tasks.config import (
     set_optional_string_list as set_optional_string_list,
 )
 from ecoscope_workflows_ext_standard_patrol_events.tasks.io import (
+    add_event_notes as add_event_notes,
+)
+from ecoscope_workflows_ext_standard_patrol_events.tasks.io import (
     add_missing_linked_events as add_missing_linked_events,
 )
 from ecoscope_workflows_ext_standard_patrol_events.tasks.io import (
@@ -1454,6 +1457,25 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    events_with_notes = (
+        task(add_event_notes)
+        .validate()
+        .set_task_instance_id("events_with_notes")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            events=events, client=er_client, **(params.get("events_with_notes") or {})
+        )
+        .call()
+    )
+
     event_grouping = (
         task(set_string_var)
         .validate()
@@ -1602,6 +1624,48 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             collection=download_attachments,
             key="max_images",
             **(params.get("images_max") or {}),
+        )
+        .call()
+    )
+
+    images_caption_position = (
+        task(pick_setting)
+        .validate()
+        .set_task_instance_id("images_caption_position")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            collection=download_attachments,
+            key="caption_position",
+            **(params.get("images_caption_position") or {}),
+        )
+        .call()
+    )
+
+    images_caption_details = (
+        task(pick_setting)
+        .validate()
+        .set_task_instance_id("images_caption_details")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            collection=download_attachments,
+            key="caption_details",
+            **(params.get("images_caption_details") or {}),
         )
         .call()
     )
@@ -4367,6 +4431,54 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    monthly_html_report = (
+        task(draw_value_trends)
+        .validate()
+        .set_task_instance_id("monthly_html_report")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            df=events_charted,
+            column=event_grouping,
+            time_column="time",
+            color_column="event_color",
+            time_range=report_range,
+            period="auto",
+            show_legend=True,
+            **(params.get("monthly_html_report") or {}),
+        )
+        .call()
+    )
+
+    monthly_chart_report = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("monthly_chart_report")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            text=monthly_html_report,
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filename_suffix="monthly_chart_report",
+            **(params.get("monthly_chart_report") or {}),
+        )
+        .call()
+    )
+
     events_by_type = (
         task(events_by_type_table)
         .validate()
@@ -4417,7 +4529,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            events=events,
+            events=events_with_notes,
             labels=labels,
             detail_fields=None,
             max_fields=None,
@@ -4442,7 +4554,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .partial(
             detail_fields=event_detail_fields,
             fallback_n=3,
-            events=events,
+            events=events_with_notes,
             labels=labels,
             **(params.get("event_detail_tables") or {}),
         )
@@ -4512,11 +4624,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            events=events,
+            events=events_with_notes,
             attachment_paths=sanitized_attachments,
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             max_images=images_max,
             labels=labels,
+            caption_position=images_caption_position,
+            caption_details=images_caption_details,
             **(params.get("images") or {}),
         )
         .call()
@@ -5263,6 +5377,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                     },
                     {"item_type": "text", "key": "detail_intro", "value": detail_intro},
                     {"item_type": "text", "key": "detail_mode", "value": detail_mode},
+                    {
+                        "item_type": "text",
+                        "key": "image_caption_position",
+                        "value": images_caption_position,
+                    },
                     {"item_type": "table", "key": "personnel", "value": personnel},
                     {"item_type": "table", "key": "effort", "value": effort},
                     {
@@ -5320,7 +5439,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                     {
                         "item_type": "image",
                         "key": "monthly_chart",
-                        "value": monthly_chart,
+                        "value": monthly_chart_report,
                         "width_inches": 6.6,
                     },
                     {
