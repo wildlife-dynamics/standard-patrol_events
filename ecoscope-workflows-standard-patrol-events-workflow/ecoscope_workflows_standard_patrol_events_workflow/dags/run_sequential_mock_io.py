@@ -5634,34 +5634,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    patrols_tracked = (
-        task(merge_two_dataframes)
-        .validate()
-        .set_task_instance_id("patrols_tracked")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            left=patrol_teams,
-            right=tracked_patrols,
-            how="inner",
-            on="patrol_id",
-            left_on=None,
-            right_on=None,
-            left_index=False,
-            right_index=False,
-            fillna_value=None,
-            **(params.get("patrols_tracked") or {}),
-        )
-        .call()
-    )
-
     kpi_patrols_html = (
         task(draw_sparkline_kpi)
         .validate()
@@ -5675,7 +5647,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            df=patrols_tracked,
+            df=patrol_teams,
             time_column="start",
             metric="nunique",
             value_column="patrol_id",
