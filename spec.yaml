@@ -2126,13 +2126,26 @@ workflow:
 
   # ── Dashboard ───────────────────────────────────────────────────────────────────
   # ── Dashboard: stat cards with a sparkline of the period (QENP style) ─────────────
+  - id: patrols_tracked  # the card counts patrols as the effort table does: with a GPS track
+    task: merge_two_dataframes
+    partial:
+      left: ${{ workflow.patrol_teams.return }}
+      right: ${{ workflow.tracked_patrols.return }}
+      how: inner
+      on: patrol_id
+      left_on: null
+      right_on: null
+      left_index: false
+      right_index: false
+      fillna_value: null
+
   - id: kpi_patrols_html
     task: draw_sparkline_kpi
     skipif:  # no data: 0, not a blank card
       conditions:
         - never
     partial:
-      df: ${{ workflow.patrol_teams.return }}
+      df: ${{ workflow.patrols_tracked.return }}
       time_column: start
       metric: nunique
       value_column: patrol_id
