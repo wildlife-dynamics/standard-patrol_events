@@ -1122,34 +1122,10 @@ workflow:
       remove_source: false
       column_prefix: null
 
-  # Effort counts only patrols with a GPS track: a patrol with no track (or none left after
-  # the trajectory filter) adds no patrols, km or hours, so it adds no person-days either.
-  - id: tracked_patrols
-    task: summarize_df
-    partial:
-      df: ${{ workflow.effort_tracks.return }}
-      summary_params:
-        - {display_name: track_points, aggregator: count, column: segment_start}
-      groupby_cols: [patrol_id]
-      reset_index: true
-
-  - id: legs_tracked
-    task: merge_two_dataframes
-    partial:
-      left: ${{ workflow.legs_local.return }}
-      right: ${{ workflow.tracked_patrols.return }}
-      how: inner
-      on: patrol_id
-      left_on: null
-      right_on: null
-      left_index: false
-      right_index: false
-      fillna_value: null
-
   - id: effort_legs
     task: fill_na
     partial:
-      df: ${{ workflow.legs_tracked.return }}
+      df: ${{ workflow.legs_local.return }}
       value: ${{ workflow.no_type_label.return }}
       columns: [patrol_type]
 
@@ -1265,7 +1241,7 @@ workflow:
       summary: ${{ workflow.effort_summary.return }}
       totals: ${{ workflow.effort_totals.return }}
       patrols: ${{ workflow.patrol_teams.return }}
-      legs: ${{ workflow.legs_tracked.return }}
+      legs: ${{ workflow.legs_local.return }}
       grouper: ${{ workflow.effort_grouper.return }}
       labels: ${{ workflow.labels.return }}
 
@@ -1310,7 +1286,7 @@ workflow:
       summary: ${{ workflow.ranger_summary.return }}
       totals: ${{ workflow.effort_totals.return }}
       patrols: ${{ workflow.patrol_teams.return }}
-      legs: ${{ workflow.legs_tracked.return }}
+      legs: ${{ workflow.legs_local.return }}
       grouper: patrol_member_names
       labels: ${{ workflow.labels.return }}
 
