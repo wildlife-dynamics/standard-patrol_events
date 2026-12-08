@@ -21,7 +21,7 @@ version = "==2.43.4"
 channel = "https://repo.prefix.dev/ecoscope-workflows/"
 
 [dependencies.ecoscope-workflows-ext-standard-patrol-events]
-version = "==0.0.13"
+version = "==0.0.14"
 channel = "https://repo.prefix.dev/ecoscope-workflows-custom/"
 
 [dependencies.pydeck]
