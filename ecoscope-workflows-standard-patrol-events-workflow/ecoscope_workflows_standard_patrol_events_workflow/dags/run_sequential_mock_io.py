@@ -152,7 +152,6 @@ get_event_type_lookup = create_func_magicmock(  # 🧪
     anchor="ecoscope_workflows_ext_standard_patrol_events.tasks.io",  # 🧪
     func_name="get_event_type_lookup",  # 🧪
 )  # 🧪
-from ecoscope.platform.tasks.analysis import summarize_df as summarize_df
 from ecoscope.platform.tasks.config import set_float_var as set_float_var
 from ecoscope.platform.tasks.skip import never as never
 from ecoscope.platform.tasks.transformation import (
@@ -163,9 +162,6 @@ from ecoscope.platform.tasks.transformation import (
 )
 from ecoscope.platform.tasks.transformation import fill_na as fill_na
 from ecoscope.platform.tasks.transformation import map_columns as map_columns
-from ecoscope.platform.tasks.transformation import (
-    merge_two_dataframes as merge_two_dataframes,
-)
 from ecoscope_workflows_ext_standard_patrol_events.tasks import (
     effective_map_layer as effective_map_layer,
 )
@@ -221,6 +217,7 @@ from ecoscope.platform.tasks.analysis import (
 from ecoscope.platform.tasks.analysis import (
     set_patrol_summary_metrics as set_patrol_summary_metrics,
 )
+from ecoscope.platform.tasks.analysis import summarize_df as summarize_df
 from ecoscope.platform.tasks.io import persist_df_wrapper as persist_df_wrapper
 from ecoscope.platform.tasks.io import persist_text as persist_text
 from ecoscope.platform.tasks.results import create_path_layer as create_path_layer
@@ -2058,63 +2055,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    tracked_patrols = (
-        task(summarize_df)
-        .validate()
-        .set_task_instance_id("tracked_patrols")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=effort_tracks,
-            summary_params=[
-                {
-                    "display_name": "track_points",
-                    "aggregator": "count",
-                    "column": "segment_start",
-                }
-            ],
-            groupby_cols=["patrol_id"],
-            reset_index=True,
-            **(params.get("tracked_patrols") or {}),
-        )
-        .call()
-    )
-
-    legs_tracked = (
-        task(merge_two_dataframes)
-        .validate()
-        .set_task_instance_id("legs_tracked")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            left=legs_local,
-            right=tracked_patrols,
-            how="inner",
-            on="patrol_id",
-            left_on=None,
-            right_on=None,
-            left_index=False,
-            right_index=False,
-            fillna_value=None,
-            **(params.get("legs_tracked") or {}),
-        )
-        .call()
-    )
-
     effort_legs = (
         task(fill_na)
         .validate()
@@ -2129,7 +2069,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            df=legs_tracked,
+            df=legs_local,
             value=no_type_label,
             columns=["patrol_type"],
             **(params.get("effort_legs") or {}),
@@ -2462,7 +2402,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             summary=effort_summary,
             totals=effort_totals,
             patrols=patrol_teams,
-            legs=legs_tracked,
+            legs=legs_local,
             grouper=effort_grouper,
             labels=labels,
             **(params.get("effort") or {}),
@@ -2595,7 +2535,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             summary=ranger_summary,
             totals=effort_totals,
             patrols=patrol_teams,
-            legs=legs_tracked,
+            legs=legs_local,
             grouper="patrol_member_names",
             labels=labels,
             **(params.get("ranger_effort") or {}),
@@ -5634,34 +5574,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    patrols_tracked = (
-        task(merge_two_dataframes)
-        .validate()
-        .set_task_instance_id("patrols_tracked")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            left=patrol_teams,
-            right=tracked_patrols,
-            how="inner",
-            on="patrol_id",
-            left_on=None,
-            right_on=None,
-            left_index=False,
-            right_index=False,
-            fillna_value=None,
-            **(params.get("patrols_tracked") or {}),
-        )
-        .call()
-    )
-
     kpi_patrols_html = (
         task(draw_sparkline_kpi)
         .validate()
@@ -5675,7 +5587,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            df=patrols_tracked,
+            df=patrol_teams,
             time_column="start",
             metric="nunique",
             value_column="patrol_id",
