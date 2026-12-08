@@ -302,19 +302,41 @@ section(None, "L_event_details", details)
 page(WD_ORIENT.PORTRAIT)
 
 
-def images():
-    tag("{%p if images %}")
-    t = doc.add_table(rows=4, cols=2)
+def photo_table(caption_first, side):
+    """Photos with their captions: side by side (left/right) or stacked (top/bottom)."""
+    order = ["{{ r.caption }}", "{{ r.image }}"]
+    if not caption_first:
+        order.reverse()
+    if side:  # ICMBio's layout: information on the left, the photo on the right
+        t = doc.add_table(rows=4, cols=2)
+        heads = ["{{ info }}", "{{ image }}"] if caption_first else ["{{ image }}", "{{ info }}"]
+        header_row(t.rows[0].cells, heads)
+        t.rows[2].cells[0].text, t.rows[2].cells[1].text = order
+        cap = 0 if caption_first else 1
+        for row in t.rows:
+            row.cells[cap].width, row.cells[1 - cap].width = Cm(7), Cm(10)
+        loop, end = t.rows[1].cells[0], t.rows[3].cells[0]
+    else:  # caption row and photo row per event, in one column
+        t = doc.add_table(rows=4, cols=1)
+        t.rows[1].cells[0].text, t.rows[2].cells[0].text = order
+        loop, end = t.rows[0].cells[0], t.rows[3].cells[0]
     borders(t, "E5E7EB")
     full_width(t)
-    # ICMBio's layout: information on the left, the photo on the right
-    header_row(t.rows[0].cells, ["{{ info }}", "{{ image }}"])
-    t.rows[1].cells[0].text = "{%tr for r in images %}"
-    t.rows[2].cells[0].text = "{{ r.caption }}"
-    t.rows[2].cells[1].text = "{{ r.image }}"
-    for row in t.rows:
-        row.cells[0].width, row.cells[1].width = Cm(7), Cm(10)
-    t.rows[3].cells[0].text = "{%tr endfor %}"
+    loop.text, end.text = "{%tr for r in images %}", "{%tr endfor %}"
+
+
+def images():
+    # image_caption_position (left/right/top/bottom) comes from set_images_options; left if unset
+    tag("{%p if images %}")
+    tag('{%p if image_caption_position == "right" %}')
+    photo_table(caption_first=False, side=True)
+    tag('{%p elif image_caption_position == "top" %}')
+    photo_table(caption_first=True, side=False)
+    tag('{%p elif image_caption_position == "bottom" %}')
+    photo_table(caption_first=False, side=False)
+    tag("{%p else %}")
+    photo_table(caption_first=True, side=True)
+    tag("{%p endif %}")
     tag("{%p else %}")
     p("{{ no_data }}", color=MUTED)
     tag("{%p endif %}")
