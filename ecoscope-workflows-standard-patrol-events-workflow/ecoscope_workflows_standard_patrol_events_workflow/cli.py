@@ -3,7 +3,6 @@
 
 import json
 import os
-import signal
 import sys
 from importlib.metadata import PackageNotFoundError, version
 from io import TextIOWrapper
@@ -15,83 +14,6 @@ from urllib.request import url2pathname
 import click
 
 RELEASE_NAME = "ecoscope-workflows-standard-patrol-events-workflow"
-
-# The installed versions this package was compiled against (`--from-env`). Its
-# DAG and params schema reflect those task signatures, so running against any
-# other version could call tasks with parameters they no longer accept.
-COMPILED_AGAINST = {
-    "ecoscope-platform": "2.43.4",
-    "ecoscope-workflows-ext-standard-patrol-events": "0.0.13",
-    "pydeck": "0.9.2",
-}
-
-
-def _installed_version(name: str) -> str | None:
-    conda_meta = Path(sys.prefix) / "conda-meta"
-    for record in conda_meta.glob(f"{name}-*.json"):
-        data = json.loads(record.read_text())
-        if data.get("name") == name:
-            return data.get("version")
-    if name == "python":
-        import platform
-
-        return platform.python_version()
-    try:
-        return version(name)
-    except PackageNotFoundError:
-        return None
-
-
-def _check_compiled_against() -> None:
-    mismatches = [
-        f"  - {name}: compiled against {expected}, installed {_installed_version(name)}"
-        for name, expected in COMPILED_AGAINST.items()
-        if _installed_version(name) != expected
-    ]
-    if mismatches:
-        raise click.ClickException(
-            f"{RELEASE_NAME} was compiled against a different environment:\n"
-            + "\n".join(mismatches)
-            + "\nRecompile it with `wt-compiler compile --from-env` in this environment."
-        )
-
-
-# Invokers give a terminated run a grace window before killing it; this must
-# stay well inside that window so the flush finishes first.
-SPAN_FLUSH_TIMEOUT_MILLIS = 5000
-
-
-def _exit_on_sigterm(signum: int, frame: Any) -> None:
-    # SIGTERM's default action skips `finally` blocks and atexit hooks, which
-    # would drop every buffered span and the still-open `.cli` root span.
-    raise SystemExit(128 + signum)
-
-
-def _flush_spans() -> None:
-    from opentelemetry import trace
-
-    # The API's no-op ProxyTracerProvider has no force_flush.
-    force_flush = getattr(trace.get_tracer_provider(), "force_flush", None)
-    if force_flush is not None:
-        force_flush(timeout_millis=SPAN_FLUSH_TIMEOUT_MILLIS)
-
-
-def _release_version() -> str:
-    try:
-        return version(RELEASE_NAME)
-    except PackageNotFoundError:
-        pass
-    # Not installed: run with `python -m` from the release directory, or from
-    # PYTHONPATH. Read the VERSION.yaml the installed metadata is built from.
-    import ruamel.yaml
-
-    try:
-        data = ruamel.yaml.YAML(typ="safe").load(
-            Path(__file__).resolve().parents[1] / "VERSION.yaml"
-        )
-        return f"{data['MAJ']}.{data['MIN']}.{data.get('PATCH', 0)}"
-    except (OSError, TypeError, KeyError):
-        return "unknown"
 
 
 @click.group()
@@ -152,7 +74,6 @@ def run(
     otel_exporter: str | None,
     otel_console_exporter_dst: str,
 ) -> None:
-    _check_compiled_against()
     import obstore
     import ruamel.yaml
     from wt_contracts import ValidationError, validate
@@ -204,7 +125,10 @@ def run(
     results_url = os.environ.get("ECOSCOPE_WORKFLOWS_RESULTS")
     if not results_url:
         raise ValueError("Environment variable ECOSCOPE_WORKFLOWS_RESULTS is required.")
-    _version = _release_version()
+    try:
+        _version = version(RELEASE_NAME)
+    except PackageNotFoundError:
+        _version = "unknown"
     otel_exporter_kws: dict = {}
     if otel_exporter == "console" and otel_console_exporter_dst == "file":
         parsed_results_url = urlparse(results_url)
@@ -224,29 +148,18 @@ def run(
     )
     if (traceparent := os.environ.get("TRACEPARENT")) is not None:
         attach_context(traceparent, tracestate=os.environ.get("TRACESTATE"))
-    signal.signal(signal.SIGTERM, _exit_on_sigterm)
-    try:
-        if _HAS_OTEL:
-            tracer = trace.get_tracer(__name__)
-            tracer_attributes = {
-                "execution_mode": execution_mode,
-                "mock_io": mock_io,
-                "config.time_range": json.dumps(params.get("time_range", "")),
-                "config.groupers": json.dumps(params.get("groupers", "")),
-                "version": _version,
-            }
-            with tracer.start_as_current_span(
-                f"{RELEASE_NAME}.cli", attributes=tracer_attributes
-            ):
-                response = dispatch(
-                    execution_mode, mock_io, params, validate_params_schema=False
-                )
-                result_store = obstore.store.from_url(results_url)
-                result_bytes = response.model_dump_json().encode("utf-8")
-                put_result = result_store.put("result.json", result_bytes)
-                if not put_result:
-                    raise RuntimeError("Failed to put result json in result store.")
-        else:
+    if _HAS_OTEL:
+        tracer = trace.get_tracer(__name__)
+        tracer_attributes = {
+            "execution_mode": execution_mode,
+            "mock_io": mock_io,
+            "config.time_range": json.dumps(params.get("time_range", "")),
+            "config.groupers": json.dumps(params.get("groupers", "")),
+            "version": _version,
+        }
+        with tracer.start_as_current_span(
+            f"{RELEASE_NAME}.cli", attributes=tracer_attributes
+        ):
             response = dispatch(
                 execution_mode, mock_io, params, validate_params_schema=False
             )
@@ -255,9 +168,15 @@ def run(
             put_result = result_store.put("result.json", result_bytes)
             if not put_result:
                 raise RuntimeError("Failed to put result json in result store.")
-    finally:
-        if _HAS_OTEL:
-            _flush_spans()
+    else:
+        response = dispatch(
+            execution_mode, mock_io, params, validate_params_schema=False
+        )
+        result_store = obstore.store.from_url(results_url)
+        result_bytes = response.model_dump_json().encode("utf-8")
+        put_result = result_store.put("result.json", result_bytes)
+        if not put_result:
+            raise RuntimeError("Failed to put result json in result store.")
 
 
 @cli.command()
