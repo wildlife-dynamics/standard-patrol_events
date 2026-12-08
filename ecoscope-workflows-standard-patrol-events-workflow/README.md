@@ -6,14 +6,14 @@
 ```yaml
 # fingerprint:
 artifacts_sha256_basic: bd96b66f3229429b5772db8eff1dd908a282ff1acea88496f3b078fcbc2eb94d
-artifacts_sha256_strict: 4ed70e1a0b701493e7c69a79c5986d8645b27d905d123e71b21b8e3fca89a250
+artifacts_sha256_strict: 6f5a20e639c8cdf1fe84a42598d8379814c8021bb265a988565efe0f59941884
 installed_requirements:
 - channel: https://repo.prefix.dev/ecoscope-workflows/
   name: ecoscope-platform
   version: {version: ==2.39.1}
 - channel: https://repo.prefix.dev/ecoscope-workflows-custom/
   name: ecoscope-workflows-ext-standard-patrol-events
-  version: {version: ==0.0.10}
+  version: {version: ==0.0.12}
 - channel: conda-forge
   name: pydeck
   version: {version: ==0.9.2}
