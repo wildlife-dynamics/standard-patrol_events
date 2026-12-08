@@ -27,7 +27,7 @@ Open the workflow in Ecoscope and fill in the config page from top to bottom. On
 11. **Event Details:** show every field, or choose the fields per event type.
 12. **Density Maps:** the grid cell size, in metres, for both density maps. Leave it at 0 to size the cells from the patrols (a twentieth of a typical patrol, e.g. 250 m).
 13. **Report Settings:** the title, subtitle and language, and which sections the report includes (all are on by default).
-14. **Download Event Attachments:** event photos are included in the report, up to 50 by default. Tick **Leave Out Event Photos** to skip them.
+14. **Download Event Attachments:** event photos are included in the report, up to 50 by default. Tick **Leave Out Event Photos** to skip them. Under the advanced options, **Photo Caption Position** puts each photo's caption to its left (the default), to its right, above or below it, and **Photo Caption Details** picks what the caption shows: event ID, event type, date, time, coordinates and, if ticked, the event's notes.
 15. **Incident Storyboards** (optional): tick **Show Incident Storyboards** to add them to the dashboard. They are off by default.
 16. **Data Export** (optional): file formats for the map's patrol tracks and events; GeoParquet by default.
 17. Press **Run**.
@@ -90,10 +90,10 @@ The report follows the order a technician would write it in, with numbered secti
 - **Personnel.** Who went on patrol, leg by leg.
 - **Patrol effort.** The effort table, grouped as you chose.
 - **Maps.** The patrol tracks with events, the patrol time density map and the event density map.
-- **Event summary.** Events by type or category, the events sunburst, events over time, and events by category and priority.
+- **Event summary.** Events by type or category, the events sunburst, events over time (with its legend; on the dashboard the legend is behind a **Legend** button), and events by category and priority.
 - **Incident storyboards.** When switched on and there are incidents, each incident's events in time order, a few incidents per page.
-- **Event details.** One table of every event with its details, or one table per event type.
-- **Photos.** The event photos with their captions.
+- **Event details.** One table of every event with its details, or one table per event type. An event's notes are shown with its details.
+- **Photos.** The event photos with their captions, placed and filled in as set under **Download Event Attachments**.
 - **Conclusions.** An empty box for the technician to write in.
 
 Headings, captions and labels are in the language you chose, and times are in the timezone you chose.

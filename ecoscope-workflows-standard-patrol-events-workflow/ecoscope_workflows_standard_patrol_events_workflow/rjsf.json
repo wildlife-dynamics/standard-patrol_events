@@ -632,6 +632,74 @@
           "minimum": 0,
           "title": "Maximum Images",
           "type": "integer"
+        },
+        "caption_position": {
+          "default": "left",
+          "oneOf": [
+            {
+              "const": "left",
+              "title": "Left of the photo"
+            },
+            {
+              "const": "right",
+              "title": "Right of the photo"
+            },
+            {
+              "const": "top",
+              "title": "Above the photo"
+            },
+            {
+              "const": "bottom",
+              "title": "Below the photo"
+            }
+          ],
+          "title": "Photo Caption Position",
+          "type": "string",
+          "description": "Where each photo's details go: left or right of it, above or below.",
+          "ecoscope:advanced": true
+        },
+        "caption_details": {
+          "default": [
+            "event_id",
+            "event_type",
+            "date",
+            "time",
+            "coordinates"
+          ],
+          "description": "What each photo's caption shows.",
+          "ecoscope:advanced": true,
+          "items": {
+            "type": "string",
+            "oneOf": [
+              {
+                "const": "event_id",
+                "title": "Event ID"
+              },
+              {
+                "const": "event_type",
+                "title": "Event type"
+              },
+              {
+                "const": "date",
+                "title": "Date"
+              },
+              {
+                "const": "time",
+                "title": "Time"
+              },
+              {
+                "const": "coordinates",
+                "title": "Coordinates"
+              },
+              {
+                "const": "notes",
+                "title": "Notes"
+              }
+            ]
+          },
+          "title": "Photo Caption Details",
+          "type": "array",
+          "uniqueItems": true
         }
       },
       "type": "object",
@@ -796,6 +864,20 @@
         }
       }
     },
+    "monthly_html": {
+      "additionalProperties": false,
+      "properties": {
+        "show_legend": {
+          "default": false,
+          "description": "Show the legend. Off: it's hidden behind a Legend button (a long period lists many values); on: always shown, for a printed report.",
+          "title": "Show Legend",
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": ""
+    },
     "incident_storyboards": {
       "additionalProperties": false,
       "properties": {
@@ -944,7 +1026,9 @@
     "download_attachments": {
       "ui:order": [
         "skip_download",
-        "max_images"
+        "max_images",
+        "caption_position",
+        "caption_details"
       ]
     },
     "report_text": {
